@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -18,7 +18,7 @@
       --ink: #141413;
       --ink-muted: #3D3A31;
       --accent-gold: #E8D8A6;
-      --border-hairline: rgba(20, 20, 19, 0.22);
+      --border-hairline: rgba(20, 20, 19, 0.2);
       --error-bg: #3D1A1A;
       --error-fg: #F7DADA;
       --ok-bg: #1E3323;
@@ -39,7 +39,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle editorial diagonal hairline in background */
+    /* Editorial diagonal hairline */
     body::before {
       content: "";
       position: fixed;
@@ -48,25 +48,10 @@
       background: linear-gradient(
         135deg,
         transparent 49.9%,
-        rgba(255, 255, 255, 0.14) 50%,
+        rgba(255, 255, 255, 0.16) 50%,
         transparent 50.1%
       );
       z-index: 0;
-    }
-
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--ink);
-      color: var(--accent-gold);
-      padding: 0.65rem 1rem;
-      font-weight: 600;
-      z-index: 100;
-    }
-    .skip-link:focus {
-      left: 1rem;
-      top: 1rem;
     }
 
     :focus-visible {
@@ -79,34 +64,83 @@
       z-index: 1;
       max-width: 1180px;
       margin: 0 auto;
-      padding: 2rem 1.5rem 4.5rem;
+      padding: 1.75rem 1.5rem 4rem;
     }
 
-    /* Top Masthead */
+    /* Top Masthead with Tabs */
     .masthead {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 0.75rem;
+      gap: 1rem;
       border-bottom: 1px solid var(--border-hairline);
       padding-bottom: 0.85rem;
-      margin-bottom: 2.25rem;
+      margin-bottom: 2rem;
       font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
     }
 
-    /* Hero Spread */
+    .masthead-left {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .masthead-meta {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink);
+      padding: 0.42rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background-color: var(--ink);
+      color: var(--accent-gold);
+      border-color: var(--ink);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Hero Spread matching reference layout */
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 2.5rem;
-      align-items: end;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 2.75rem;
+      align-items: start;
       padding-bottom: 2.25rem;
       border-bottom: 1px solid var(--border-hairline);
-      margin-bottom: 2.5rem;
+      margin-bottom: 2.25rem;
     }
 
     @media (max-width: 840px) {
@@ -118,57 +152,128 @@
 
     .hero-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(3rem, 6.4vw, 4.9rem);
-      font-weight: 500;
-      line-height: 0.93;
+      font-size: clamp(3.3rem, 7vw, 5.4rem);
+      font-weight: 400;
+      line-height: 0.9;
       letter-spacing: -0.02em;
       text-transform: uppercase;
-      margin: 0;
+      margin: 0 0 1.4rem 0;
+    }
+
+    .hero-left-copy {
+      max-width: 340px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      margin: 0 0 1.25rem 0;
+    }
+
+    .editorial-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .editorial-link:hover {
+      text-decoration: underline;
     }
 
     .hero-subtitle {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.9rem;
+      font-size: 2.05rem;
       font-weight: 700;
-      line-height: 1.15;
-      margin: 0 0 0.75rem 0;
+      line-height: 1.12;
+      margin: 0 0 0.9rem 0;
     }
 
     .hero-desc {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: var(--ink-muted);
-      margin: 0 0 1.25rem 0;
+      margin: 0 0 1.5rem 0;
       line-height: 1.65;
     }
 
-    .badge-row {
+    .hero-bottom-row {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: center;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
     }
 
-    .dark-badge {
+    .badge-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .dark-square-badge {
       display: inline-flex;
       align-items: center;
+      gap: 0.65rem;
       background-color: var(--ink);
       color: var(--accent-gold);
-      padding: 0.45rem 0.9rem;
-      font-size: 0.76rem;
+      padding: 0.6rem 1rem;
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+    }
+
+    .dark-square-num {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1;
     }
 
     .outline-badge {
       display: inline-flex;
       align-items: center;
       border: 1px solid var(--ink);
-      padding: 0.4rem 0.85rem;
-      font-size: 0.76rem;
+      padding: 0.38rem 0.8rem;
+      font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
+    }
+
+    .hero-numerals {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      user-select: none;
+      line-height: 0.85;
+    }
+
+    .num-cream {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 4.4rem;
+      font-weight: 400;
+      color: var(--bg-card);
+    }
+
+    .num-white {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 3.1rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .num-black {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 3.6rem;
+      font-weight: 700;
+      color: var(--ink);
     }
 
     /* Main Workspace Grid */
@@ -197,7 +302,7 @@
 
     .section-num {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 2.55rem;
+      font-size: 2.5rem;
       font-weight: 700;
       line-height: 1;
     }
@@ -207,6 +312,7 @@
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
+      margin: 0;
     }
 
     /* Form Controls */
@@ -257,7 +363,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 1.75rem 1.25rem;
+      padding: 1.6rem 1.25rem;
       background-color: var(--bg-card);
       border: 1.5px dashed rgba(20, 20, 19, 0.45);
       border-radius: 4px;
@@ -280,7 +386,7 @@
 
     .dropzone-title {
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       margin-bottom: 0.25rem;
     }
 
@@ -369,6 +475,84 @@
       color: var(--accent-gold);
     }
 
+    /* Audio Processing Progress Bar */
+    .progress-wrap {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+    }
+
+    .progress-wrap.active {
+      display: block;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .progress-stage {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+
+    .eq-bars span {
+      display: block;
+      width: 3px;
+      background-color: var(--ink);
+      animation: eqPulse 0.9s ease-in-out infinite;
+    }
+
+    .eq-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bars span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes eqPulse {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(20, 20, 19, 0.25);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--ink);
+      transition: width 0.35s ease;
+    }
+
+    .progress-steps {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.45rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
     /* Status banner */
     .status-box {
       display: none;
@@ -385,13 +569,6 @@
       color: var(--error-fg);
     }
 
-    .status-box.info {
-      display: block;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--ink);
-      color: var(--ink);
-    }
-
     .status-box.success {
       display: block;
       background-color: var(--ok-bg);
@@ -400,7 +577,7 @@
 
     /* Results & Archive */
     .section-block {
-      margin-top: 3rem;
+      margin-top: 2.75rem;
     }
 
     .metric-strip {
@@ -501,140 +678,330 @@
       padding-top: 0.75rem;
       border-top: 1px solid var(--border-hairline);
     }
+
+    /* Documentation Tab Layout */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+    }
+
+    @media (max-width: 820px) {
+      .docs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .doc-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      padding: 1.4rem 1.5rem;
+    }
+
+    .doc-card h4 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin: 0 0 0.75rem 0;
+    }
+
+    .doc-card p, .doc-card li {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    .doc-card ul, .doc-card ol {
+      padding-left: 1.2rem;
+      margin: 0.5rem 0 0 0;
+    }
+
+    .doc-code {
+      display: block;
+      background-color: var(--ink);
+      color: var(--accent-gold);
+      padding: 0.75rem 0.95rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      margin-top: 0.75rem;
+      overflow-x: auto;
+    }
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-
   <div class="page-wrap">
     <header class="masthead">
-      <span>BCA 3rd Year Project</span>
-      <span>ESPnet2 Speech Pipeline</span>
-      <span>Diarization · ASR · Archive</span>
+      <div class="masthead-left">
+        <span>BCA 3rd Year Project</span>
+        <span class="masthead-meta">ESPnet2 Speech Pipeline</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Primary views">
+        <button class="tab-btn active" type="button" data-tab="workspace">Workspace</button>
+        <button class="tab-btn" type="button" data-tab="docs">Documentation</button>
+      </nav>
     </header>
 
-    <section class="hero-grid" aria-label="Project overview">
-      <div>
-        <h1 class="hero-title">Smart<br />Meeting<br />Minutes</h1>
-      </div>
-      <div>
-        <h2 class="hero-subtitle">Speaker Diarization &amp; Speech Recognition</h2>
-        <p class="hero-desc">
-          Upload a meeting recording in <code>.wav</code> format to separate speakers and
-          transcribe each turn automatically using ESPnet2 pretrained models.
-        </p>
-        <div class="badge-row">
-          <span class="dark-badge" id="device-badge">Hardware: Checking…</span>
-          <span class="outline-badge" id="archive-count-badge">0 Saved Records</span>
-        </div>
-      </div>
-    </section>
-
-    <main id="main-content" class="workspace-grid">
-      <!-- 01 Model Configuration -->
-      <section aria-labelledby="sec-config">
-        <div class="section-head">
-          <span class="section-num" aria-hidden="true">01</span>
-          <h3 id="sec-config" class="section-label">Model Configuration</h3>
+    <!-- WORKSPACE TAB -->
+    <div id="tab-workspace" class="tab-panel active">
+      <section class="hero-grid" aria-label="Project overview">
+        <div>
+          <h1 class="hero-title">Smart<br />Minutes</h1>
+          <p class="hero-left-copy">
+            Standalone speech processing system built with ESPnet2 to separate meeting speakers
+            and generate timestamped, downloadable minutes.
+          </p>
+          <button class="editorial-link" type="button" id="open-docs-link">Read Documentation →</button>
         </div>
 
-        <div class="field-group">
-          <label for="preset-select">Model Preset</label>
-          <select id="preset-select"></select>
-          <p class="hint" id="preset-note"></p>
-        </div>
-
-        <div class="field-group">
-          <label for="diar-tag">Diarization Model Tag (ESPnet Zoo)</label>
-          <input id="diar-tag" type="text" placeholder="e.g. Yushi Ueda/mini_librispeech_diar_..." />
-        </div>
-
-        <div class="field-group">
-          <label for="asr-tag">ASR Model Tag (ESPnet Zoo)</label>
-          <input id="asr-tag" type="text" placeholder="e.g. Shinji Watanabe/librispeech_asr_..." />
-        </div>
-
-        <div class="field-row">
-          <div class="field-group">
-            <label for="device-select">Compute Device</label>
-            <select id="device-select">
-              <option value="cpu">cpu</option>
-              <option value="cuda">cuda</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label for="num-spk">Expected Speakers</label>
-            <input id="num-spk" type="number" min="1" max="8" value="2" />
+        <div>
+          <h2 class="hero-subtitle">Speaker Diarization &amp; Speech Recognition</h2>
+          <p class="hero-desc">
+            Upload a <code>.wav</code> recording below. The pipeline detects speaker activity
+            intervals with <code>DiarizeSpeech</code>, slices each turn, and transcribes speech
+            using <code>Speech2Text</code>.
+          </p>
+          <div class="hero-bottom-row">
+            <div class="badge-stack">
+              <span class="dark-square-badge">
+                <span class="dark-square-num">2</span>
+                <span id="device-badge">Hardware: Checking…</span>
+              </span>
+              <span class="outline-badge" id="archive-count-badge">0 Saved Records</span>
+            </div>
+            <div class="hero-numerals" aria-hidden="true">
+              <span class="num-cream">4</span>
+              <span class="num-white">1</span>
+              <span class="num-black">2</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 02 Upload & Generate -->
-      <section aria-labelledby="sec-upload">
+      <main class="workspace-grid">
+        <!-- 01 Model Configuration -->
+        <section aria-labelledby="sec-config">
+          <div class="section-head">
+            <span class="section-num" aria-hidden="true">01</span>
+            <h3 id="sec-config" class="section-label">Model Configuration</h3>
+          </div>
+
+          <div class="field-group">
+            <label for="preset-select">Model Preset</label>
+            <select id="preset-select"></select>
+            <p class="hint" id="preset-note"></p>
+          </div>
+
+          <div class="field-group">
+            <label for="diar-tag">Diarization Model Tag (ESPnet Zoo)</label>
+            <input id="diar-tag" type="text" placeholder="e.g. Yushi Ueda/mini_librispeech_diar_..." />
+          </div>
+
+          <div class="field-group">
+            <label for="asr-tag">ASR Model Tag (ESPnet Zoo)</label>
+            <input id="asr-tag" type="text" placeholder="e.g. Shinji Watanabe/librispeech_asr_..." />
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="device-select">Compute Device</label>
+              <select id="device-select">
+                <option value="cpu">cpu</option>
+                <option value="cuda">cuda</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="num-spk">Expected Speakers</label>
+              <input id="num-spk" type="number" min="1" max="8" value="2" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 Upload & Generate -->
+        <section aria-labelledby="sec-upload">
+          <div class="section-head">
+            <span class="section-num" aria-hidden="true">02</span>
+            <h3 id="sec-upload" class="section-label">Upload Audio &amp; Generate</h3>
+          </div>
+
+          <div class="dropzone" id="dropzone">
+            <input
+              id="audio-input"
+              type="file"
+              accept=".wav,audio/wav"
+              aria-label="Upload Meeting Audio (.wav)"
+            />
+            <div class="dropzone-title">Drop a .wav meeting recording here, or click to browse</div>
+            <div class="dropzone-sub">Mono or stereo 16 kHz WAV recommended</div>
+          </div>
+
+          <div class="file-pill" id="file-pill">
+            <span id="file-name"></span>
+            <span id="file-size"></span>
+          </div>
+
+          <audio id="audio-player" controls></audio>
+
+          <button id="generate-btn" class="btn-primary" type="button">
+            Generate Meeting Minutes →
+          </button>
+
+          <!-- Audio Processing Progress Bar -->
+          <div id="progress-wrap" class="progress-wrap" aria-live="polite">
+            <div class="progress-top">
+              <span class="progress-stage">
+                <span class="eq-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </span>
+                <span id="progress-label">Preparing audio…</span>
+              </span>
+              <span id="progress-pct">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-steps">
+              <span>Upload</span>
+              <span>Models</span>
+              <span>Diarization</span>
+              <span>ASR</span>
+              <span>Done</span>
+            </div>
+          </div>
+
+          <div id="status-box" class="status-box" role="status" aria-live="polite"></div>
+        </section>
+      </main>
+
+      <!-- 03 Generated Minutes -->
+      <section id="results-section" class="section-block" style="display: none;" aria-labelledby="sec-results">
         <div class="section-head">
-          <span class="section-num" aria-hidden="true">02</span>
-          <h3 id="sec-upload" class="section-label">Upload Audio &amp; Generate</h3>
+          <span class="section-num" aria-hidden="true">03</span>
+          <h3 id="sec-results" class="section-label">Generated Minutes</h3>
         </div>
 
-        <div class="dropzone" id="dropzone">
-          <input
-            id="audio-input"
-            type="file"
-            accept=".wav,audio/wav"
-            aria-label="Upload Meeting Audio (.wav)"
-          />
-          <div class="dropzone-title">Drop a .wav meeting recording here, or click to browse</div>
-          <div class="dropzone-sub">Mono or stereo 16 kHz WAV recommended</div>
+        <div class="metric-strip" id="metric-strip"></div>
+        <div id="turns-container"></div>
+
+        <div class="download-row">
+          <button id="dl-txt-btn" class="btn-secondary" type="button">Download Minutes (.txt)</button>
+          <button id="dl-md-btn" class="btn-secondary" type="button">Download Minutes (.md)</button>
         </div>
-
-        <div class="file-pill" id="file-pill">
-          <span id="file-name"></span>
-          <span id="file-size"></span>
-        </div>
-
-        <audio id="audio-player" controls></audio>
-
-        <button id="generate-btn" class="btn-primary" type="button">
-          Generate Meeting Minutes →
-        </button>
-
-        <div id="status-box" class="status-box" role="status" aria-live="polite"></div>
       </section>
-    </main>
 
-    <!-- 03 Generated Minutes -->
-    <section id="results-section" class="section-block" style="display: none;" aria-labelledby="sec-results">
-      <div class="section-head">
-        <span class="section-num" aria-hidden="true">03</span>
-        <h3 id="sec-results" class="section-label">Generated Minutes</h3>
+      <!-- 04 Saved Meeting Archive -->
+      <section class="section-block" aria-labelledby="sec-archive">
+        <div class="section-head">
+          <span class="section-num" aria-hidden="true">04</span>
+          <h3 id="sec-archive" class="section-label">Saved Meeting Archive</h3>
+        </div>
+
+        <div class="field-group">
+          <label for="archive-search">Filter archive by filename or keyword</label>
+          <input id="archive-search" type="search" placeholder="Type to filter saved minutes…" />
+        </div>
+
+        <div id="archive-list"></div>
+      </section>
+    </div>
+
+    <!-- DOCUMENTATION TAB -->
+    <div id="tab-docs" class="tab-panel" aria-label="Project documentation">
+      <section class="hero-grid">
+        <div>
+          <h1 class="hero-title">Project<br />Docs</h1>
+          <p class="hero-left-copy">
+            Architecture, model pipeline, API reference, and usage instructions for the BCA 3rd Year
+            Smart Meeting Minutes Generator.
+          </p>
+          <button class="editorial-link" type="button" id="back-workspace-link">← Back to Workspace</button>
+        </div>
+        <div>
+          <h2 class="hero-subtitle">System Overview &amp; Technical Guide</h2>
+          <p class="hero-desc">
+            This application combines two ESPnet2 speech models—Speaker Diarization and Automatic
+            Speech Recognition—behind a lightweight FastAPI server and SQLite persistence layer.
+          </p>
+          <div class="hero-bottom-row">
+            <span class="dark-square-badge">
+              <span class="dark-square-num">02</span>
+              <span>ESPnet2 · FastAPI · SQLite</span>
+            </span>
+            <div class="hero-numerals" aria-hidden="true">
+              <span class="num-cream">4</span>
+              <span class="num-white">1</span>
+              <span class="num-black">2</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="docs-grid">
+        <article class="doc-card">
+          <h4>01. Processing Pipeline</h4>
+          <ol>
+            <li><strong>Audio Ingestion:</strong> Reads <code>.wav</code> audio via <code>soundfile</code> and converts stereo channels to mono float32.</li>
+            <li><strong>Speaker Diarization:</strong> <code>DiarizeSpeech</code> predicts frame-level speaker activity probabilities across the configured number of speakers.</li>
+            <li><strong>Turn Segmentation:</strong> Contiguous active regions (&ge; 0.2s) are sliced into per-speaker audio segments with timestamps.</li>
+            <li><strong>Speech Recognition:</strong> <code>Speech2Text</code> transcribes each segment into text and sorts all turns chronologically.</li>
+          </ol>
+        </article>
+
+        <article class="doc-card">
+          <h4>02. Quick Start Guide</h4>
+          <ul>
+            <li>Select a <strong>Model Preset</strong> (default: <em>English Meeting</em>) or choose <em>Custom</em> to enter your own ESPnet Zoo / Hugging Face tags.</li>
+            <li>Keep <strong>Compute Device</strong> on <code>cpu</code> unless a CUDA-enabled NVIDIA GPU is available.</li>
+            <li>Set <strong>Expected Speakers</strong> (default: <code>2</code>) to match your meeting recording.</li>
+            <li>Upload a <code>.wav</code> file (16 kHz recommended) and click <strong>Generate Meeting Minutes</strong>.</li>
+            <li>Export results as <code>.txt</code> or <code>.md</code>, or review past runs in the <strong>Saved Meeting Archive</strong>.</li>
+          </ul>
+        </article>
+
+        <article class="doc-card">
+          <h4>03. Tech Stack</h4>
+          <ul>
+            <li><strong>Speech Engine:</strong> Standalone <code>espnet2</code> (<code>DiarizeSpeech</code>, <code>Speech2Text</code>), <code>espnet_model_zoo</code>, PyTorch, TorchAudio.</li>
+            <li><strong>Backend API:</strong> FastAPI + Uvicorn serving REST endpoints and static HTML.</li>
+            <li><strong>Frontend UI:</strong> Semantic HTML5, CSS3 editorial layout, and Vanilla JavaScript.</li>
+            <li><strong>Storage:</strong> SQLite (<code>meeting_history.db</code>) for persistent meeting archives.</li>
+          </ul>
+        </article>
+
+        <article class="doc-card">
+          <h4>04. REST API &amp; Commands</h4>
+          <ul>
+            <li><code>GET /api/config</code> — Returns presets and CUDA availability.</li>
+            <li><code>POST /api/generate</code> — Accepts multipart <code>.wav</code> + model tags and returns speaker turns.</li>
+            <li><code>GET /api/history</code> &amp; <code>DELETE /api/history/{id}</code> — Manage archived minutes.</li>
+          </ul>
+          <code class="doc-code">python app.py<br />pytest tests/test_pipeline.py</code>
+        </article>
       </div>
-
-      <div class="metric-strip" id="metric-strip"></div>
-      <div id="turns-container"></div>
-
-      <div class="download-row">
-        <button id="dl-txt-btn" class="btn-secondary" type="button">Download Minutes (.txt)</button>
-        <button id="dl-md-btn" class="btn-secondary" type="button">Download Minutes (.md)</button>
-      </div>
-    </section>
-
-    <!-- 04 Saved Meeting Archive -->
-    <section class="section-block" aria-labelledby="sec-archive">
-      <div class="section-head">
-        <span class="section-num" aria-hidden="true">04</span>
-        <h3 id="sec-archive" class="section-label">Saved Meeting Archive</h3>
-      </div>
-
-      <div class="field-group">
-        <label for="archive-search">Filter archive by filename or keyword</label>
-        <input id="archive-search" type="search" placeholder="Type to filter saved minutes…" />
-      </div>
-
-      <div id="archive-list"></div>
-    </section>
+    </div>
   </div>
 
   <script>
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabPanels = {
+      workspace: document.getElementById("tab-workspace"),
+      docs: document.getElementById("tab-docs"),
+    };
+
+    function switchTab(tabName) {
+      tabButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      Object.entries(tabPanels).forEach(([key, panel]) => {
+        panel.classList.toggle("active", key === tabName);
+      });
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById("open-docs-link").addEventListener("click", () => switchTab("docs"));
+    document.getElementById("back-workspace-link").addEventListener("click", () => switchTab("workspace"));
+
     const presetSelect = document.getElementById("preset-select");
     const presetNote = document.getElementById("preset-note");
     const diarInput = document.getElementById("diar-tag");
@@ -653,6 +1020,12 @@
     const generateBtn = document.getElementById("generate-btn");
     const statusBox = document.getElementById("status-box");
 
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressLabel = document.getElementById("progress-label");
+    const progressPct = document.getElementById("progress-pct");
+    const progressBar = document.getElementById("progress-bar");
+    const progressFill = document.getElementById("progress-fill");
+
     const resultsSection = document.getElementById("results-section");
     const metricStrip = document.getElementById("metric-strip");
     const turnsContainer = document.getElementById("turns-container");
@@ -667,6 +1040,7 @@
     let lastMinutesText = "";
     let lastFilename = "meeting";
     let allMeetings = [];
+    let progressTimer = null;
 
     function setStatus(message, type) {
       if (!message) {
@@ -676,6 +1050,48 @@
       }
       statusBox.className = `status-box ${type}`;
       statusBox.textContent = message;
+    }
+
+    function setProgress(pct, label) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      progressFill.style.width = `${clamped}%`;
+      progressPct.textContent = `${clamped}%`;
+      progressBar.setAttribute("aria-valuenow", String(clamped));
+      if (label) progressLabel.textContent = label;
+    }
+
+    function startAudioProgress() {
+      progressWrap.classList.add("active");
+      let pct = 8;
+      setProgress(pct, "Uploading audio stream…");
+
+      const stages = [
+        { at: 20, text: "Loading ESPnet2 models…" },
+        { at: 45, text: "Running speaker diarization…" },
+        { at: 72, text: "Transcribing speaker turns (ASR)…" },
+        { at: 90, text: "Formatting meeting minutes…" },
+      ];
+
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        if (pct < 92) {
+          pct += pct < 40 ? 4 : pct < 75 ? 2.5 : 1;
+          const stage = [...stages].reverse().find((s) => pct >= s.at);
+          setProgress(pct, stage ? stage.text : "Uploading audio stream…");
+        }
+      }, 450);
+    }
+
+    function stopAudioProgress(success) {
+      clearInterval(progressTimer);
+      if (success) {
+        setProgress(100, "Processing complete");
+        setTimeout(() => {
+          progressWrap.classList.remove("active");
+        }, 900);
+      } else {
+        progressWrap.classList.remove("active");
+      }
     }
 
     function escapeHtml(str) {
@@ -698,7 +1114,7 @@
       }
 
       deviceSelect.value = data.default_device || "cpu";
-      deviceBadge.textContent = data.cuda_available ? "Hardware: CUDA GPU Ready" : "Hardware: CPU Mode";
+      deviceBadge.textContent = data.cuda_available ? "Hardware: CUDA GPU" : "Hardware: CPU Mode";
       applyPreset();
     }
 
@@ -752,7 +1168,8 @@
       }
 
       generateBtn.disabled = true;
-      setStatus("Loading models and transcribing speaker turns… This may take a moment on first run.", "info");
+      setStatus("", "");
+      startAudioProgress();
 
       const form = new FormData();
       form.append("audio", selectedFile);
@@ -768,10 +1185,12 @@
           throw new Error(data.detail || "Request failed.");
         }
 
+        stopAudioProgress(true);
         renderResults(data);
         setStatus("Meeting minutes generated and archived.", "success");
         await loadHistory();
       } catch (err) {
+        stopAudioProgress(false);
         setStatus(err.message, "error");
       } finally {
         generateBtn.disabled = false;
@@ -812,8 +1231,6 @@
         `
         )
         .join("");
-
-      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function downloadText(ext) {
