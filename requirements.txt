@@ -1,0 +1,30 @@
+# Core runtime (install PyTorch/torchaudio matching your CPU or CUDA setup)
+torch>=2.11.0,!=2.12.0,!=2.12.1,<2.15
+torchaudio>=2.11.0,<2.12
+numpy>=2.0.0
+scipy>=1.4.1
+PyYAML>=5.1.2
+soundfile>=0.10.2
+librosa>=0.10.2
+omniio>=0.1.2
+typeguard
+humanfriendly
+packaging
+configargparse>=1.2.1
+filelock
+torch_complex
+einops
+tqdm>=4.64
+espnet_model_zoo
+huggingface_hub
+hydra-core>=1.3,<1.4
+omegaconf>=2.3,<2.4
+
+# ASR & Diarization extras
+sentencepiece==0.2.1
+editdistance
+jiwer
+opt_einsum
+
+# BCA Project UI
+streamlit>=1.35.0

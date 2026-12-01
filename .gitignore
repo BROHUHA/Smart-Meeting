@@ -1,0 +1,30 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Local SQLite database & runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+
+# Downloaded checkpoints & large audio files
+checkpoints/
+*.wav
+*.mp3
+*.flac
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

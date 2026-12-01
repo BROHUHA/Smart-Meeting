@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Meeting Minutes Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-gold: #C9B783;
+      --bg-surface: #DFD2AC;
+      --bg-card: #EDE4CA;
+      --ink: #141413;
+      --ink-muted: #3D3A31;
+      --accent-gold: #E8D8A6;
+      --border-hairline: rgba(20, 20, 19, 0.22);
+      --error-bg: #3D1A1A;
+      --error-fg: #F7DADA;
+      --ok-bg: #1E3323;
+      --ok-fg: #DCF2E1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-gold);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle editorial diagonal hairline in background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        135deg,
+        transparent 49.9%,
+        rgba(255, 255, 255, 0.14) 50%,
+        transparent 50.1%
+      );
+      z-index: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink);
+      color: var(--accent-gold);
+      padding: 0.65rem 1rem;
+      font-weight: 600;
+      z-index: 100;
+    }
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4.5rem;
+    }
+
+    /* Top Masthead */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 0.85rem;
+      margin-bottom: 2.25rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    /* Hero Spread */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 2.5rem;
+      align-items: end;
+      padding-bottom: 2.25rem;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 2.5rem;
+    }
+
+    @media (max-width: 840px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(3rem, 6.4vw, 4.9rem);
+      font-weight: 500;
+      line-height: 0.93;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0 0 0.75rem 0;
+    }
+
+    .hero-desc {
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      margin: 0 0 1.25rem 0;
+      line-height: 1.65;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .dark-badge {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--ink);
+      color: var(--accent-gold);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .outline-badge {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--ink);
+      padding: 0.4rem 0.85rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 0.9rem;
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-num {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.55rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* Form Controls */
+    .field-group {
+      margin-bottom: 1rem;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin: 0.3rem 0 0 0;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="search"],
+    select {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      background-color: var(--bg-card);
+      border: 1px solid rgba(20, 20, 19, 0.35);
+      border-radius: 3px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.75rem 1.25rem;
+      background-color: var(--bg-card);
+      border: 1.5px dashed rgba(20, 20, 19, 0.45);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      background-color: var(--bg-surface);
+      border-color: var(--ink);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .dropzone-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .dropzone-sub {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .file-pill {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.55rem 0.85rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.84rem;
+      font-weight: 600;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 0.85rem;
+      display: none;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.85rem 1.4rem;
+      background-color: var(--ink);
+      color: var(--accent-gold);
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      padding: 0.65rem 1.1rem;
+      background-color: var(--bg-card);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-surface);
+    }
+
+    .btn-danger {
+      padding: 0.35rem 0.75rem;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid rgba(20, 20, 19, 0.4);
+      border-radius: 2px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--ink);
+      color: var(--accent-gold);
+    }
+
+    /* Status banner */
+    .status-box {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.8rem 1rem;
+      border-radius: 3px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .status-box.error {
+      display: block;
+      background-color: var(--error-bg);
+      color: var(--error-fg);
+    }
+
+    .status-box.info {
+      display: block;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--ink);
+      color: var(--ink);
+    }
+
+    .status-box.success {
+      display: block;
+      background-color: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+
+    /* Results & Archive */
+    .section-block {
+      margin-top: 3rem;
+    }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .metric-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      padding: 0.8rem 1rem;
+    }
+
+    .metric-val {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .metric-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-top: 0.3rem;
+    }
+
+    .turn-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-left: 4px solid var(--ink);
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .turn-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .turn-time {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .turn-text {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    .download-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-top: 1.1rem;
+    }
+
+    details.archive-item {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.65rem;
+    }
+
+    details.archive-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.archive-item pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      margin: 0.85rem 0;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="page-wrap">
+    <header class="masthead">
+      <span>BCA 3rd Year Project</span>
+      <span>ESPnet2 Speech Pipeline</span>
+      <span>Diarization · ASR · Archive</span>
+    </header>
+
+    <section class="hero-grid" aria-label="Project overview">
+      <div>
+        <h1 class="hero-title">Smart<br />Meeting<br />Minutes</h1>
+      </div>
+      <div>
+        <h2 class="hero-subtitle">Speaker Diarization &amp; Speech Recognition</h2>
+        <p class="hero-desc">
+          Upload a meeting recording in <code>.wav</code> format to separate speakers and
+          transcribe each turn automatically using ESPnet2 pretrained models.
+        </p>
+        <div class="badge-row">
+          <span class="dark-badge" id="device-badge">Hardware: Checking…</span>
+          <span class="outline-badge" id="archive-count-badge">0 Saved Records</span>
+        </div>
+      </div>
+    </section>
+
+    <main id="main-content" class="workspace-grid">
+      <!-- 01 Model Configuration -->
+      <section aria-labelledby="sec-config">
+        <div class="section-head">
+          <span class="section-num" aria-hidden="true">01</span>
+          <h3 id="sec-config" class="section-label">Model Configuration</h3>
+        </div>
+
+        <div class="field-group">
+          <label for="preset-select">Model Preset</label>
+          <select id="preset-select"></select>
+          <p class="hint" id="preset-note"></p>
+        </div>
+
+        <div class="field-group">
+          <label for="diar-tag">Diarization Model Tag (ESPnet Zoo)</label>
+          <input id="diar-tag" type="text" placeholder="e.g. Yushi Ueda/mini_librispeech_diar_..." />
+        </div>
+
+        <div class="field-group">
+          <label for="asr-tag">ASR Model Tag (ESPnet Zoo)</label>
+          <input id="asr-tag" type="text" placeholder="e.g. Shinji Watanabe/librispeech_asr_..." />
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="device-select">Compute Device</label>
+            <select id="device-select">
+              <option value="cpu">cpu</option>
+              <option value="cuda">cuda</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="num-spk">Expected Speakers</label>
+            <input id="num-spk" type="number" min="1" max="8" value="2" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 Upload & Generate -->
+      <section aria-labelledby="sec-upload">
+        <div class="section-head">
+          <span class="section-num" aria-hidden="true">02</span>
+          <h3 id="sec-upload" class="section-label">Upload Audio &amp; Generate</h3>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <input
+            id="audio-input"
+            type="file"
+            accept=".wav,audio/wav"
+            aria-label="Upload Meeting Audio (.wav)"
+          />
+          <div class="dropzone-title">Drop a .wav meeting recording here, or click to browse</div>
+          <div class="dropzone-sub">Mono or stereo 16 kHz WAV recommended</div>
+        </div>
+
+        <div class="file-pill" id="file-pill">
+          <span id="file-name"></span>
+          <span id="file-size"></span>
+        </div>
+
+        <audio id="audio-player" controls></audio>
+
+        <button id="generate-btn" class="btn-primary" type="button">
+          Generate Meeting Minutes →
+        </button>
+
+        <div id="status-box" class="status-box" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <!-- 03 Generated Minutes -->
+    <section id="results-section" class="section-block" style="display: none;" aria-labelledby="sec-results">
+      <div class="section-head">
+        <span class="section-num" aria-hidden="true">03</span>
+        <h3 id="sec-results" class="section-label">Generated Minutes</h3>
+      </div>
+
+      <div class="metric-strip" id="metric-strip"></div>
+      <div id="turns-container"></div>
+
+      <div class="download-row">
+        <button id="dl-txt-btn" class="btn-secondary" type="button">Download Minutes (.txt)</button>
+        <button id="dl-md-btn" class="btn-secondary" type="button">Download Minutes (.md)</button>
+      </div>
+    </section>
+
+    <!-- 04 Saved Meeting Archive -->
+    <section class="section-block" aria-labelledby="sec-archive">
+      <div class="section-head">
+        <span class="section-num" aria-hidden="true">04</span>
+        <h3 id="sec-archive" class="section-label">Saved Meeting Archive</h3>
+      </div>
+
+      <div class="field-group">
+        <label for="archive-search">Filter archive by filename or keyword</label>
+        <input id="archive-search" type="search" placeholder="Type to filter saved minutes…" />
+      </div>
+
+      <div id="archive-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const presetSelect = document.getElementById("preset-select");
+    const presetNote = document.getElementById("preset-note");
+    const diarInput = document.getElementById("diar-tag");
+    const asrInput = document.getElementById("asr-tag");
+    const deviceSelect = document.getElementById("device-select");
+    const numSpkInput = document.getElementById("num-spk");
+    const deviceBadge = document.getElementById("device-badge");
+    const archiveCountBadge = document.getElementById("archive-count-badge");
+
+    const dropzone = document.getElementById("dropzone");
+    const audioInput = document.getElementById("audio-input");
+    const filePill = document.getElementById("file-pill");
+    const fileNameEl = document.getElementById("file-name");
+    const fileSizeEl = document.getElementById("file-size");
+    const audioPlayer = document.getElementById("audio-player");
+    const generateBtn = document.getElementById("generate-btn");
+    const statusBox = document.getElementById("status-box");
+
+    const resultsSection = document.getElementById("results-section");
+    const metricStrip = document.getElementById("metric-strip");
+    const turnsContainer = document.getElementById("turns-container");
+    const dlTxtBtn = document.getElementById("dl-txt-btn");
+    const dlMdBtn = document.getElementById("dl-md-btn");
+
+    const archiveSearch = document.getElementById("archive-search");
+    const archiveList = document.getElementById("archive-list");
+
+    let presetsData = {};
+    let selectedFile = null;
+    let lastMinutesText = "";
+    let lastFilename = "meeting";
+    let allMeetings = [];
+
+    function setStatus(message, type) {
+      if (!message) {
+        statusBox.className = "status-box";
+        statusBox.textContent = "";
+        return;
+      }
+      statusBox.className = `status-box ${type}`;
+      statusBox.textContent = message;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    async function loadConfig() {
+      const res = await fetch("/api/config");
+      const data = await res.json();
+      presetsData = data.presets || {};
+
+      presetSelect.innerHTML = "";
+      for (const [key, val] of Object.entries(presetsData)) {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = val.label;
+        presetSelect.appendChild(opt);
+      }
+
+      deviceSelect.value = data.default_device || "cpu";
+      deviceBadge.textContent = data.cuda_available ? "Hardware: CUDA GPU Ready" : "Hardware: CPU Mode";
+      applyPreset();
+    }
+
+    function applyPreset() {
+      const p = presetsData[presetSelect.value];
+      if (!p) return;
+      presetNote.textContent = p.note || "";
+      if (presetSelect.value !== "custom") {
+        diarInput.value = p.diar;
+        asrInput.value = p.asr;
+      }
+    }
+
+    presetSelect.addEventListener("change", applyPreset);
+
+    function handleFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      fileNameEl.textContent = file.name;
+      fileSizeEl.textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+      filePill.style.display = "flex";
+
+      const url = URL.createObjectURL(file);
+      audioPlayer.src = url;
+      audioPlayer.style.display = "block";
+      setStatus("", "");
+    }
+
+    audioInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    generateBtn.addEventListener("click", async () => {
+      if (!selectedFile) {
+        setStatus("Please upload a .wav audio file first.", "error");
+        return;
+      }
+      if (!diarInput.value.trim() || !asrInput.value.trim()) {
+        setStatus("Please enter both Diarization and ASR model tags.", "error");
+        return;
+      }
+
+      generateBtn.disabled = true;
+      setStatus("Loading models and transcribing speaker turns… This may take a moment on first run.", "info");
+
+      const form = new FormData();
+      form.append("audio", selectedFile);
+      form.append("diar_tag", diarInput.value.trim());
+      form.append("asr_tag", asrInput.value.trim());
+      form.append("device", deviceSelect.value);
+      form.append("num_spk", numSpkInput.value || "2");
+
+      try {
+        const res = await fetch("/api/generate", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Request failed.");
+        }
+
+        renderResults(data);
+        setStatus("Meeting minutes generated and archived.", "success");
+        await loadHistory();
+      } catch (err) {
+        setStatus(err.message, "error");
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+
+    function renderResults(data) {
+      const turns = data.turns || [];
+      lastMinutesText = data.minutes_markdown || "";
+      lastFilename = (data.filename || "meeting").replace(/\.wav$/i, "");
+      resultsSection.style.display = "block";
+
+      if (turns.length === 0) {
+        metricStrip.innerHTML = "";
+        turnsContainer.innerHTML = `<p class="hint">No speech segments were detected in this recording.</p>`;
+        return;
+      }
+
+      const speakers = new Set(turns.map((t) => t.speaker)).size;
+      const maxEnd = Math.max(...turns.map((t) => t.end_sec)).toFixed(2);
+
+      metricStrip.innerHTML = `
+        <div class="metric-box"><div class="metric-val">${speakers}</div><div class="metric-lbl">Speakers Detected</div></div>
+        <div class="metric-box"><div class="metric-val">${turns.length}</div><div class="metric-lbl">Transcribed Turns</div></div>
+        <div class="metric-box"><div class="metric-val">${maxEnd}s</div><div class="metric-lbl">Segment Span</div></div>
+      `;
+
+      turnsContainer.innerHTML = turns
+        .map(
+          (t) => `
+          <article class="turn-card">
+            <div class="turn-meta">
+              <span>${escapeHtml(t.speaker)}</span>
+              <span class="turn-time">${t.start_sec}s – ${t.end_sec}s</span>
+            </div>
+            <p class="turn-text">${t.text ? escapeHtml(t.text) : "<em>(inaudible / empty)</em>"}</p>
+          </article>
+        `
+        )
+        .join("");
+
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function downloadText(ext) {
+      const blob = new Blob([lastMinutesText], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${lastFilename}_minutes.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    dlTxtBtn.addEventListener("click", () => downloadText("txt"));
+    dlMdBtn.addEventListener("click", () => downloadText("md"));
+
+    async function loadHistory() {
+      const res = await fetch("/api/history");
+      const data = await res.json();
+      allMeetings = data.meetings || [];
+      archiveCountBadge.textContent = `${allMeetings.length} Saved Records`;
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const q = archiveSearch.value.trim().toLowerCase();
+      const filtered = allMeetings.filter(
+        (m) =>
+          !q ||
+          m.filename.toLowerCase().includes(q) ||
+          m.minutes_text.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        archiveList.innerHTML = `<p class="hint">No saved meetings match your query.</p>`;
+        return;
+      }
+
+      archiveList.innerHTML = filtered
+        .map(
+          (m) => `
+          <details class="archive-item">
+            <summary>
+              <span>${escapeHtml(m.created_at)} — ${escapeHtml(m.filename)}</span>
+            </summary>
+            <pre>${escapeHtml(m.minutes_text)}</pre>
+            <button class="btn-danger" type="button" data-del-id="${m.id}">Delete Record</button>
+          </details>
+        `
+        )
+        .join("");
+
+      archiveList.querySelectorAll("[data-del-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-del-id");
+          await fetch(`/api/history/${id}`, { method: "DELETE" });
+          await loadHistory();
+        });
+      });
+    }
+
+    archiveSearch.addEventListener("input", renderHistory);
+
+    loadConfig();
+    loadHistory();
+  </script>
+</body>
+</html>
